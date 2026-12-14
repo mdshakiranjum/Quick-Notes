@@ -1,0 +1,20 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}{% if is_edit %}Edit note{% else %}New note{% endif %} · Quick Notes{% endblock %}
+
+{% block content %}
+<section class="form-card">
+    <a class="back-link" href="{% if is_edit %}{% url 'notes:note_detail' note.pk %}{% else %}{% url 'notes:dashboard' %}{% endif %}">← Back</a>
+    <p class="eyebrow">{% if is_edit %}UPDATE YOUR NOTE{% else %}CAPTURE AN IDEA{% endif %}</p>
+    <h1>{% if is_edit %}Edit note{% else %}Create a note{% endif %}</h1>
+    <p class="muted category-help">Choose a built-in category or <a href="{% url 'notes:category_list' %}">manage your custom categories</a>.</p>
+    <form method="post" class="stack-form">
+        {% csrf_token %}
+        {{ form.as_p }}
+        <div class="form-actions">
+            <button class="button" type="submit">{% if is_edit %}Save changes{% else %}Create note{% endif %}</button>
+            <a class="button button-secondary" href="{% if is_edit %}{% url 'notes:note_detail' note.pk %}{% else %}{% url 'notes:dashboard' %}{% endif %}">Cancel</a>
+        </div>
+    </form>
+</section>
+{% endblock %}

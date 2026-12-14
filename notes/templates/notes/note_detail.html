@@ -1,0 +1,36 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}{{ note.title }} · Quick Notes{% endblock %}
+
+{% block content %}
+<article class="detail-card">
+    <a class="back-link" href="{% url 'notes:dashboard' %}">← All notes</a>
+    <div class="detail-heading">
+        <div>
+            <p class="eyebrow">{{ note.category_label }}</p>
+            <h1>{{ note.title }}</h1>
+            <p class="muted">Updated {{ note.updated_at|date:"M j, Y · g:i a" }}</p>
+        </div>
+        <div class="detail-actions">
+            <button class="button button-secondary" type="button" aria-live="polite" data-copy-target="note-content" data-copy-label="Copy">Copy</button>
+            <a class="button button-secondary" href="{% url 'notes:note_edit' note.pk %}">Edit</a>
+            <a class="button button-danger" href="{% url 'notes:note_delete' note.pk %}">Delete</a>
+        </div>
+    </div>
+    {% if note.tags %}
+        <div class="tag-list" aria-label="Tags">
+            {% for tag in note.tag_list %}<span class="tag-pill">{{ tag }}</span>{% endfor %}
+        </div>
+    {% endif %}
+    <pre class="note-content"><code id="note-content">{{ note.content }}</code></pre>
+    {% if note.is_public %}
+        <aside class="share-box">
+            <strong>This note is public</strong>
+            <p class="muted">Anyone with this link can read it.</p>
+            <a href="{% url 'notes:public_share' note.share_id %}">{{ request.scheme }}://{{ request.get_host }}{% url 'notes:public_share' note.share_id %}</a>
+        </aside>
+    {% else %}
+        <p class="private-label">Private · only you can see this note</p>
+    {% endif %}
+</article>
+{% endblock %}

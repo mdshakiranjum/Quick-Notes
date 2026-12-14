@@ -1,0 +1,38 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}Categories · Quick Notes{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">MAKE IT YOURS</p>
+        <h1>Your categories</h1>
+        <p class="muted">Built-in categories are always available. Custom categories are only visible to you.</p>
+    </div>
+    <a class="button" href="{% url 'notes:category_create' %}">+ New category</a>
+</section>
+
+{% if categories %}
+    <section class="category-list" aria-label="Your custom categories">
+        {% for category in categories %}
+            <article class="category-row">
+                <div>
+                    <h2>{{ category.name }}</h2>
+                    <p class="muted">{{ category.note_count }} {% if category.note_count == 1 %}note{% else %}notes{% endif %}</p>
+                </div>
+                <div class="category-actions">
+                    <a class="button button-secondary" href="{% url 'notes:category_edit' category.pk %}">Edit</a>
+                    <a class="button button-danger" href="{% url 'notes:category_delete' category.pk %}">Delete</a>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <div class="empty-icon">◈</div>
+        <h2>No custom categories yet</h2>
+        <p class="muted">Create one to organize notes in a way that works for you.</p>
+        <a class="button" href="{% url 'notes:category_create' %}">Create a category</a>
+    </section>
+{% endif %}
+{% endblock %}

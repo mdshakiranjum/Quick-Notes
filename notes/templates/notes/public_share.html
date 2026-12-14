@@ -1,0 +1,17 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}{{ note.title }} · Shared note{% endblock %}
+
+{% block content %}
+<article class="detail-card public-card">
+    <p class="eyebrow">SHARED NOTE · {{ note.category_label }}</p>
+    <h1>{{ note.title }}</h1>
+    <p class="muted">Updated {{ note.updated_at|date:"M j, Y" }}</p>
+    {% if note.tags %}
+        <div class="tag-list" aria-label="Tags">
+            {% for tag in note.tag_list %}<span class="tag-pill">{{ tag }}</span>{% endfor %}
+        </div>
+    {% endif %}
+    <pre class="note-content"><code>{{ note.content }}</code></pre>
+</article>
+{% endblock %}

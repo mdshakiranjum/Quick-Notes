@@ -1,0 +1,60 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}My notes · Quick Notes{% endblock %}
+
+{% block content %}
+<section class="page-heading">
+    <div>
+        <p class="eyebrow">YOUR WORKSPACE</p>
+        <h1>My notes</h1>
+        <p class="muted">A clear space for everything you want to remember.</p>
+    </div>
+</section>
+
+<div class="category-toolbar">
+    <nav class="category-pills" aria-label="Filter notes by category">
+        <a class="pill{% if not selected_category %} is-active{% endif %}"
+           href="{% url 'notes:dashboard' %}?q={{ query|urlencode }}">All notes</a>
+        {% for value, label in categories %}
+            <a class="pill{% if selected_category == value %} is-active{% endif %}"
+               href="{% url 'notes:dashboard' %}?q={{ query|urlencode }}&amp;category={{ value|urlencode }}">{{ label }}</a>
+        {% endfor %}
+    </nav>
+    <a class="manage-categories-link" href="{% url 'notes:category_list' %}">Manage categories</a>
+</div>
+
+{% if notes %}
+    <section class="note-grid" aria-label="Your notes">
+        {% for note in notes %}
+            <article class="note-card">
+                <div class="card-topline">
+                    <span class="category-badge">{{ note.category_label }}</span>
+                    <span class="visibility-badge{% if note.is_public %} is-public{% else %} is-private{% endif %}">
+                        {% if note.is_public %}Public{% else %}Private{% endif %}
+                    </span>
+                </div>
+                <h2><a href="{% url 'notes:note_detail' note.pk %}">{{ note.title }}</a></h2>
+                <pre class="note-preview"><code id="note-content-{{ note.pk }}">{{ note.content }}</code></pre>
+                {% if note.tag_list %}
+                    <div class="tag-list" aria-label="Tags">
+                        {% for tag in note.tag_list %}<span class="tag-pill">{{ tag }}</span>{% endfor %}
+                    </div>
+                {% endif %}
+                <div class="card-footer">
+                    <p class="note-date">Updated {{ note.updated_at|date:"M j, Y" }}</p>
+                    <button class="copy-button" type="button" aria-live="polite" data-copy-target="note-content-{{ note.pk }}" data-copy-label="Copy">Copy</button>
+                </div>
+            </article>
+        {% endfor %}
+    </section>
+{% else %}
+    <section class="empty-state">
+        <div class="empty-icon">✎</div>
+        <h2>No notes found</h2>
+        <p class="muted">{% if query or selected_category %}Try another search or category.{% else %}Create your first note to get started.{% endif %}</p>
+        {% if not query and not selected_category %}
+            <a class="button" href="{% url 'notes:note_create' %}">Create a note</a>
+        {% endif %}
+    </section>
+{% endif %}
+{% endblock %}

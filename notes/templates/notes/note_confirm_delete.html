@@ -1,0 +1,16 @@
+{% extends 'notes/base.html' %}
+
+{% block title %}Delete note · Quick Notes{% endblock %}
+
+{% block content %}
+<section class="auth-card">
+    <p class="eyebrow">DELETE NOTE</p>
+    <h1>Delete “{{ note.title }}”?</h1>
+    <p class="muted">This action cannot be undone.</p>
+    <form method="post" class="form-actions" data-confirm="Delete this note? This action cannot be undone.">
+        {% csrf_token %}
+        <button class="button button-danger" type="submit">Delete note</button>
+        <a class="button button-secondary" href="{% url 'notes:note_detail' note.pk %}">Cancel</a>
+    </form>
+</section>
+{% endblock %}

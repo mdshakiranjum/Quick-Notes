@@ -1,0 +1,47 @@
+{% load static %}
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}Quick Notes{% endblock %}</title>
+    <link rel="stylesheet" href="{% static 'notes/style.css' %}">
+    <script defer src="{% static 'notes/app.js' %}"></script>
+</head>
+<body>
+    <header class="site-header">
+        <a class="brand" href="{% url 'notes:dashboard' %}">QuickNotes</a>
+        {% if user.is_authenticated %}
+            <form class="nav-search" method="get" action="{% url 'notes:dashboard' %}" role="search">
+                <label class="sr-only" for="nav-search">Search your notes</label>
+                <input id="nav-search" type="search" name="q" value="{{ request.GET.q }}" placeholder="Search your notes">
+                {% if request.GET.category %}<input type="hidden" name="category" value="{{ request.GET.category }}">{% endif %}
+                <button class="search-submit" type="submit" aria-label="Search">⌕</button>
+            </form>
+        {% endif %}
+        <nav class="site-nav" aria-label="Main navigation">
+            {% if user.is_authenticated %}
+                <span class="welcome">Hi, {{ user.username }}</span>
+                <a href="{% url 'notes:dashboard' %}">My notes</a>
+                <a href="{% url 'notes:category_list' %}">Categories</a>
+                <a class="button button-small" href="{% url 'notes:note_create' %}">+ New Note</a>
+                <form class="inline-form" method="post" action="{% url 'notes:logout' %}">
+                    {% csrf_token %}
+                    <button class="link-button" type="submit">Log out</button>
+                </form>
+            {% else %}
+                <a href="{% url 'notes:login' %}">Log in</a>
+                <a class="button button-small" href="{% url 'notes:register' %}">Create account</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main class="page">
+        {% if messages %}
+            {% for message in messages %}
+                <div class="message">{{ message }}</div>
+            {% endfor %}
+        {% endif %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>
